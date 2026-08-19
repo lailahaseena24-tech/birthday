@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday Praveen! 💙</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --p-blue: #a2d2ff;
+            --p-baby-blue: #cae9ff;
+            --p-lavender: #b8c0ff;
+            --p-pink: #ffafcc;
+            --p-cream: #fefae0;
+            --p-white: rgba(255, 255, 255, 0.8);
+            --glass: rgba(255, 255, 255, 0.25);
+            --border: rgba(255, 255, 255, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Prevent scrolling during scenes */
+            background: linear-gradient(135deg, var(--p-baby-blue), var(--p-lavender), var(--p-pink));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #4a4a4a;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Global Animations --- */
+        .fade-in { animation: fadeIn 0.8s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .floating { animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        .sparkle { animation: sparkleGlow 1.5s infinite alternate; }
+        @keyframes sparkleGlow { from { filter: drop-shadow(0 0 2px #fff); } to { filter: drop-shadow(0 0 10px var(--p-blue)); } }
+
+        /* --- Layout --- */
+        #app-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .scene {
+            display: none;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 30px 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .scene.active {
+            display: block;
+        }
+
+        /* --- Components --- */
+        h1, h2 { font-family: 'Dancing Script', cursive; color: #5a5a5a; }
+        
+        button {
+            background: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #5a5a5a;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 10px 5px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        button:active { transform: scale(0.9); }
+
+        .btn-blue { background: var(--p-blue); color: white; }
+
+        /* Glass Cards */
+        .option-card {
+            background: rgba(255, 255, 255, 0.5);
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .option-card:hover { background: white; transform: scale(1.02); }
+
+        /* Progress Bar */
+        .progress-container { width: 100%; background: #eee; border-radius: 10px; height: 15px; margin: 20px 0; }
+        #progress-bar { width: 0%; height: 100%; background: var(--p-blue); border-radius: 10px; transition: width 0.5s; }
+
+        /* Memory Game */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .memory-card {
+            aspect-ratio: 1;
+            background: var(--p-blue);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: 0.5s;
+        }
+        .memory-card.flipped { transform: rotateY(180deg); background: white; }
+
+        /* Wheel */
+        .wheel-container { position: relative; width: 200px; height: 200px; margin: 20px auto; }
+        #wheel { width: 100%; height: 100%; border-radius: 50%; border: 5px solid white; transition: transform 4s cubic-bezier(0.1, 0, 0.1, 1); }
+
+        /* Balloons */
+        .balloon {
+            position: absolute;
+            bottom: -100px;
+            width: 40px;
+            height: 50px;
+            border-radius: 50%;
+            z-index: 1;
+            animation: floatUp 6s linear forwards;
+        }
+        @keyframes floatUp { to { transform: translateY(-120vh) rotate(20deg); } }
+
+        /* Cake */
+        .cake { font-size: 80px; margin: 20px; cursor: pointer; }
+
+        /* Letter */
+        .letter-container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 5px;
+            text-align: left;
+            line-height: 1.6;
+            font-size: 14px;
+            color: #444;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transform: scale(0.9);
+            opacity: 0;
+            transition: 1s;
+        }
+        .letter-container.open { transform: scale(1); opacity: 1; }
+
+        /* Admin/Edit */
+        #edit-btn { position: fixed; bottom: 10px; right: 10px; font-size: 10px; opacity: 0.3; }
+
+        /* Chat bubbles */
+        .chat-bubble {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            margin: 10px 0;
+            clear: both;
+            font-size: 14px;
+        }
+        .chat-left { background: #eee; float: left; border-bottom-left-radius: 2px; }
+        .chat-right { background: var(--p-blue); color: white; float: right; border-bottom-right-radius: 2px; }
+
+        /* Music control */
+        #music-ctrl { position: fixed; top: 10px; right: 10px; z-index: 100; cursor: pointer; font-size: 24px; }
+    </style>
+</head>
+<body>
+
+    <div id="music-ctrl" onclick="toggleMusic()">🎵</div>
+    <audio id="bg-music" loop></audio>
+
+    <div id="app-container">
+        <!-- Scene 1: Intro -->
+        <div id="scene-1" class="scene active">
+            <h2 id="intro-text"></h2>
+            <div id="intro-actions" style="display:none">
+                <button class="btn-blue" onclick="nextScene(2)">HAAN 😭💙</button>
+                <div id="clue-1" style="font-size: 10px; color:transparent; cursor:pointer" onclick="alert('Clue 1: The first digit is 2')">✨</div>
+            </div>
+        </div>
+
+        <!-- Scene 2: Warning -->
+        <div id="scene-2" class="scene">
+            <h1 class="floating">WARNING ⚠️</h1>
+            <p>Is website mein...</p>
+            <div class="fade-in">nakhre 🎀</div>
+            <div class="fade-in" style="animation-delay: 0.5s">fake gussa 😤</div>
+            <div class="fade-in" style="animation-delay: 1s">cute kalesh 😂</div>
+            <div class="fade-in" style="animation-delay: 1.5s">aur bahut saara pyaar 💙</div>
+            <br>
+            <p>ENTER AT YOUR OWN RISK.</p>
+            <button class="btn-blue" onclick="nextScene(3)">LET'S GO ✨</button>
+        </div>
+
+        <!-- Scene 3: Quiz -->
+        <div id="scene-3" class="scene">
+            <h2>Who knows who better? 🤔</h2>
+            <div id="quiz-content"></div>
+        </div>
+
+        <!-- Scene 4: Nakhre Meter -->
+        <div id="scene-4" class="scene">
+            <h3>PRAVEEN KO KITNE NAKHRE HANDLE KARNE PADTE HAIN? 😭</h3>
+            <div class="progress-container"><div id="progress-bar"></div></div>
+            <h2 id="meter-result">0%</h2>
+            <button id="measure-btn" onclick="runMeter()">MEASURE DRAMA</button>
+            <button id="meter-next" style="display:none" class="btn-blue" onclick="nextScene(5)">Proceed 🏃‍♂️</button>
+        </div>
+
+        <!-- Scene 5: Fake Gussa -->
+        <div id="scene-5" class="scene">
+            <h3>Reaction Test: "I'm fine."</h3>
+            <p>What does it actually mean?</p>
+            <div class="option-card" onclick="alert('Galat! 😂');">"I am actually fine."</div>
+            <div class="option-card" onclick="alert('Abhi toh aur kalesh hoga... 😤'); nextScene(6)">"Everything is WRONG, manaao mujhe!"</div>
+        </div>
+
+        <!-- Scene 6: Apology -->
+        <div id="scene-6" class="scene">
+            <h3>Fight ke baad pehle kaun manaata hai?</h3>
+            <button onclick="alert('Good boy 🥹'); nextScene(7)">Praveen 🥹</button>
+            <button onclick="alert('Rare event captured 📸'); nextScene(7)">Me 😭</button>
+            <button onclick="alert('Kalesh officially extended. 😂'); nextScene(7)">Dono ego mein 😭</button>
+        </div>
+
+        <!-- Scene 7: This or That -->
+        <div id="scene-7" class="scene">
+            <h3>This or That 🎀</h3>
+            <div id="this-that-container"></div>
+        </div>
+
+        <!-- Scene 8: Hearts -->
+        <div id="scene-8" class="scene">
+            <h3>Pick a Heart 💖</h3>
+            <div id="hearts-grid" style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px;"></div>
+            <button id="hearts-next" style="display:none" class="btn-blue" onclick="nextScene(9)">Done! ✨</button>
+        </div>
+
+        <!-- Scene 9: Who Would -->
+        <div id="scene-9" class="scene">
+            <h3>Who Would? 🎯</h3>
+            <p id="who-would-q"></p>
+            <button onclick="nextWhoWould('Me')">Me</button>
+            <button onclick="nextWhoWould('Praveen')">Praveen</button>
+        </div>
+
+        <!-- Scene 10: Memory Match -->
+        <div id="scene-10" class="scene">
+            <h3>Memory Match 🧩</h3>
+            <p>Match the feelings!</p>
+            <div class="memory-grid" id="memory-grid"></div>
+        </div>
+
+        <!-- Scene 11: Wheel -->
+        <div id="scene-11" class="scene">
+            <h3>Challenge Wheel 🎡</h3>
+            <div class="wheel-container">
+                <div id="wheel" style="background: conic-gradient(var(--p-blue) 0deg 60deg, var(--p-pink) 60deg 120deg, var(--p-lavender) 120deg 180deg, var(--p-blue) 180deg 240deg, var(--p-pink) 240deg 300deg, var(--p-lavender) 300deg 360deg);"></div>
+                <div style="position: absolute; top:-10px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-top:20px solid red;"></div>
+            </div>
+            <button onclick="spinWheel()">SPIN!</button>
+            <h4 id="wheel-result"></h4>
+            <button id="wheel-next" style="display:none" onclick="nextScene(12)">Next ➡️</button>
+        </div>
+
+        <!-- Scene 12: Complete Sentence -->
+        <div id="scene-12" class="scene">
+            <h3>Praveen, being with you feels like...</h3>
+            <button onclick="nextScene(13)">Home 🏡</button>
+            <button onclick="nextScene(13)">A soft cloud ☁️</button>
+            <button onclick="nextScene(13)">Magic ✨</button>
+        </div>
+
+        <!-- Scene 13: Kalesh Simulator -->
+        <div id="scene-13" class="scene">
+            <h3>SELECT YOUR KALESH LEVEL 👀</h3>
+            <button onclick="startKalesh('light')">LIGHT</button>
+            <button onclick="startKalesh('medium')">MEDIUM</button>
+            <button onclick="startKalesh('drama')">FULL DRAMA</button>
+            <div id="kalesh-output" style="margin-top:20px; font-weight:bold"></div>
+        </div>
+
+        <!-- Scene 14: Drama Chat -->
+        <div id="scene-14" class="scene">
+            <h3>Drama Chat 🎭</h3>
+            <div id="chat-box" style="overflow:hidden"></div>
+            <button id="chat-next" style="display:none; clear:both; margin-top:20px" class="btn-blue" onclick="nextScene(15)">Continue 💙</button>
+        </div>
+
+        <!-- Scene 15: Secret Code -->
+        <div id="scene-15" class="scene">
+            <h3>Something is locked... 🔐</h3>
+            <p>Find the 4-digit code hidden in the site.</p>
+            <input type="number" id="secret-input" placeholder="0000" style="padding:10px; border-radius:10px; border:1px solid #ccc; width:100px; text-align:center; font-size:20px">
+            <br><br>
+            <button class="btn-blue" onclick="checkCode()">UNLOCK 💙</button>
+        </div>
+
+        <!-- Scene 16: Mystery Boxes -->
+        <div id="scene-16" class="scene">
+            <h3>Choose a Box 🎁</h3>
+            <div style="display:flex; justify-content: space-around;">
+                <div onclick="openBox(1)" style="font-size:50px; cursor:pointer">🎁</div>
+                <div onclick="openBox(2)" style="font-size:50px; cursor:pointer">🎁</div>
+                <div onclick="openBox(3)" style="font-size:50px; cursor:pointer">🎁</div>
+            </div>
+            <div id="box-result" style="margin-top:20px"></div>
+        </div>
+
+        <!-- Scene 17: Balloons -->
+        <div id="scene-17" class="scene">
+            <h1 id="age-title"></h1>
+            <p>Honestly... iconic. 💙</p>
+            <button class="btn-blue" onclick="nextScene(18)">See the cake 🎂</button>
+        </div>
+
+        <!-- Scene 18: Cake -->
+        <div id="scene-18" class="scene">
+            <h3>HAPPY BIRTHDAY, <span class="bday-name"></span>! 🎂</h3>
+            <div id="cake-area" class="cake">🎂</div>
+            <p id="cake-status">Blow the candles!</p>
+            <button id="blow-btn" class="btn-blue" onclick="blowCandles()">BLOW 🕯️</button>
+        </div>
+
+        <!-- Scene 19: Pause -->
+        <div id="scene-19" class="scene">
+            <h2 class="floating">Okay...</h2>
+            <p>Last surprise.</p>
+            <div style="font-size:60px; cursor:pointer" onclick="nextScene(20)">💌</div>
+            <p>Tap the letter</p>
+        </div>
+
+        <!-- Scene 20: Final Letter -->
+        <div id="scene-20" class="scene" style="background: none; border:none; box-shadow:none">
+            <h2 style="color:white">For <span class="bday-name"></span> 💌</h2>
+            <div class="letter-container" id="final-letter-card">
+                <div id="letter-text" style="white-space: pre-wrap;"></div>
+                <hr>
+                <p style="text-align:center; font-family:'Dancing Script'">Made with ♡ just for you</p>
+                <p style="text-align:center; font-weight:bold">Happy Birthday, <span class="bday-name"></span> 🎂💙</p>
+            </div>
+            <button class="btn-blue" onclick="resetAll()" style="margin-top:20px">EXPERIENCE IT AGAIN 🔄</button>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <button id="edit-btn" onclick="toggleAdmin()">✏️ EDIT</button>
+    <div id="admin-panel" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:white; z-index:1000; padding:20px; overflow-y:auto">
+        <h3>Admin Settings</h3>
+        Name: <input id="edit-name" type="text"><br>
+        Age: <input id="edit-age" type="number"><br>
+        Code: <input id="edit-code" type="text"><br>
+        Message: <textarea id="edit-msg" style="width:100%; height:200px"></textarea><br>
+        <button onclick="saveAdmin()">SAVE</button>
+        <button onclick="toggleAdmin()">CLOSE</button>
+    </div>
+
+    <script>
+        /* --- CONFIG --- */
+        let birthdayName = "Praveen";
+        let birthdayAge = 27;
+        let secretCode = "2708";
+        const finalMessage = `Happy Birthday my hero! 🎂✨
+Pata hai, hume sath aaye abhi zyada time nahi hua hai 🌸, lekin itne se waqt mein hi aapne mujhe apna itna aadi bana diya hai ki ab aapke bina mera guzara bilkul mushkil hai 🫠. Main jaanti hu main kitni nakhrebaaz hu 🤦🏻‍♀️ aur baat-baat par aap par bina kisi wajah ke gussa jhadti rehti hu 🙅🏻‍♀️, lekin aapne pata nahi kaun sa sabr ka tonic piya hai jo meri har daant, har bakbak chupchap muskura ke sun lete ho 🤧. Age mein main aapse choti zaroor hu, lekin lagta hai dimaag ke mamle mein bhi main hi choti bacchi hu 🫣 aur aap mere sabse bade, sensible caretaker 🙆🏻‍♀️.
+Meri toh bas muh se nikalne ki deri hoti hai—main galti se bhi keh du na ki "mujhe ye chahiye" 🎁 ya "ye khana hai", aap agle hi pal vo hazir kar dete ho 💵🤌🏻! Matlab itna spoil kaun karta hai yaar? Aapki is pampering ki wajah se meri aadat itni kharab ho chuki hai ki ab toh lagta hai main koi maharani hu aur aap mere personal magician 🪄. Aur sach batau? Long distance hone ke bawajood jab mera mann hota hai aur main bas ek baar bol deti hu ki "subah aa jao, mujhe aapko dekhna hai" 🌘, aap bina kisi ghabrahated ya bahane ke, subah-subah bas daude chale aate ho 🥺🧿. Is doori ko aapne jis tarah se har baar haraya hai na, usne mera dil baar-baar jeeta hai 🪷.
+Aap duniya ke sabse sweet, sabse patient aur sabse cute partner ho 😚 (aur thode se bechare bhi, jo mera daily ka drama jhelte hain 🔪🛢️😜). Tumhe handle karna koi easy kaam nahi hai, par aap toh isme PhD kar chuke ho 📈🫡!
+Aapke is khas din par main dil se promise karti hu ki aaj ke din main aap par bilkul gussa nahi karungi, zero nakhre 🌸... baaki kal se toh purana routine wapas chalu hona hi hai 😈. Meri life mein aane ke liye, meri har choti-moti baat ko itni importance dene ke liye aur mujhe itna zyada pyara feel karwane ke liye thank you so much 📸🪩.
+Wish you the happiest birthday ever! Aap meri life ke sabse pyare surprise ho, stay blessed and stay mine forever! 🎉🥳🥂`;
+
+        let currentScene = 1;
+        let score = 0;
+
+        /* --- CORE LOGIC --- */
+        window.onload = () => {
+            document.querySelectorAll('.bday-name').forEach(el => el.innerText = birthdayName);
+            typeText("intro-text", `pssst... 👀\nEk important announcement hai...\nToday is ${birthdayName}'s birthday.\nBUT...\nBirthday surprise itni easily nahi milegi. 😂\nReady, ${birthdayName}?`, () => {
+                document.getElementById('intro-actions').style.display = 'block';
+            });
+        };
+
+        function typeText(id, text, callback) {
+            let i = 0;
+            const el = document.getElementById(id);
+            el.innerHTML = "";
+            const interval = setInterval(() => {
+                el.innerHTML += text.charAt(i) === '\n' ? '<br>' : text.charAt(i);
+                i++;
+                if (i >= text.length) {
+                    clearInterval(interval);
+                    if (callback) callback();
+                }
+            }, 50);
+        }
+
+        function nextScene(n) {
+            document.querySelector(`.scene.active`).classList.remove('active');
+            document.getElementById(`scene-${n}`).classList.add('active');
+            currentScene = n;
+            
+            // Logic for specific scenes
+            if (n === 3) loadQuiz();
+            if (n === 7) loadThisThat();
+            if (n === 8) loadHearts();
+            if (n === 9) nextWhoWould();
+            if (n === 10) loadMemoryGame();
+            if (n === 14) runDramaChat();
+            if (n === 17) spawnBalloons();
+            if (n === 20) {
+                document.getElementById('letter-text').innerText = "";
+                setTimeout(() => {
+                    document.getElementById('final-letter-card').classList.add('open');
+                    typeText('letter-text', finalMessage);
+                }, 500);
+            }
+        }
+
+        /* --- GAMES --- */
+        
+        // Quiz
+        const quizQs = [
+            { q: "Kaun zyada nakhre karta hai? 👀", a: "Me" },
+            { q: "Kaun pehle bolta hai 'kuch nahi hua'?", a: "Me" },
+            { q: "Kaun zyada drama karta hai? 😂", a: "Me" }
+        ];
+        let qIdx = 0;
+        function loadQuiz() {
+            const container = document.getElementById('quiz-content');
+            if (qIdx < quizQs.length) {
+                container.innerHTML = `<h4>${quizQs[qIdx].q}</h4>
+                    <button onclick="quizAns(1)">ME</button>
+                    <button onclick="quizAns(2)">YOU</button>
+                    <button onclick="quizAns(3)">BOTH 😂</button>`;
+            } else {
+                container.innerHTML = `<h4>Score: 100% Correct (Obviously)</h4><button class="btn-blue" onclick="nextScene(4)">Next</button>`;
+            }
+        }
+        function quizAns() { qIdx++; loadQuiz(); }
+
+        // Nakhre Meter
+        function runMeter() {
+            const bar = document.getElementById('progress-bar');
+            const res = document.getElementById('meter-result');
+            let val = 0;
+            const intv = setInterval(() => {
+                val++;
+                bar.style.width = val + "%";
+                res.innerText = val + "%";
+                if (val >= 100) {
+                    clearInterval(intv);
+                    res.innerHTML = "100% — PRAVEEN HAS UNLOCKED PH.D. IN NAKHRE MANAGEMENT 🫡 <br><span style='font-size:10px; color:#aaa' onclick='alert(\"Clue 2: Digit is 7\")'>✨</span>";
+                    document.getElementById('meter-next').style.display = 'inline-block';
+                    document.getElementById('measure-btn').style.display = 'none';
+                }
+            }, 30);
+        }
+
+        // This or That
+        const tt = [["Pizza 🍕", "Ice Cream 🍦"], ["Long Drive 🌙", "Movie Night 🎬"], ["Sweet Talk 💗", "Annoying Each Other 😂"]];
+        let ttIdx = 0;
+        function loadThisThat() {
+            const container = document.getElementById('this-that-container');
+            if (ttIdx < tt.length) {
+                container.innerHTML = `<button onclick="ttIdx++; loadThisThat()">${tt[ttIdx][0]}</button> <span>OR</span> <button onclick="ttIdx++; loadThisThat()">${tt[ttIdx][1]}</button>`;
+            } else {
+                nextScene(8);
+            }
+        }
+
+        // Hearts
+        function loadHearts() {
+            const grid = document.getElementById('hearts-grid');
+            grid.innerHTML = "";
+            for(let i=1; i<=8; i++) {
+                const h = document.createElement('div');
+                h.style.fontSize = "30px";
+                h.style.cursor = "pointer";
+                h.className = "floating";
+                h.innerText = "❤️";
+                h.onclick = () => {
+                    h.innerText = ["Cutie", "Hero", "0", "Patience King", "Mine", "Magician", "Strong", "Sweet"][i-1];
+                    h.style.fontSize = "12px";
+                    h.onclick = null;
+                    checkHeartsDone();
+                };
+                grid.appendChild(h);
+            }
+        }
+        function checkHeartsDone() {
+            document.getElementById('hearts-next').style.display = "block";
+        }
+
+        // Who Would
+        const wwQs = ["Who would start a tiny argument over nothing?", "Who says 'I'm fine' when they're not?", "Who falls asleep first?"];
+        let wwIdx = 0;
+        function nextWhoWould() {
+            if (wwIdx < wwQs.length) {
+                document.getElementById('who-would-q').innerText = wwQs[wwIdx];
+                wwIdx++;
+            } else {
+                nextScene(10);
+            }
+        }
+
+        // Memory Match
+        const emojis = ['💙', '💗', '🌙', '☁️', '🎀', '✨'];
+        let cards = [...emojis, ...emojis];
+        let flipped = [];
+        let matches = 0;
+        function loadMemoryGame() {
+            cards.sort(() => Math.random() - 0.5);
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = "";
+            cards.forEach((emoji, i) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.dataset.val = emoji;
+                card.dataset.id = i;
+                card.onclick = () => {
+                    if (flipped.length < 2 && !card.classList.contains('flipped')) {
+                        card.classList.add('flipped');
+                        card.innerText = emoji;
+                        flipped.push(card);
+                        if (flipped.length === 2) {
+                            if (flipped[0].dataset.val === flipped[1].dataset.val) {
+                                matches++;
+                                flipped = [];
+                                if (matches === 6) {
+                                    alert("Clue 4: Digit is 8");
+                                    nextScene(11);
+                                }
+                            } else {
+                                setTimeout(() => {
+                                    flipped.forEach(c => { c.classList.remove('flipped'); c.innerText = ""; });
+                                    flipped = [];
+                                }, 1000);
+                            }
+                        }
+                    }
+                };
+                grid.appendChild(card);
+            });
+        }
+
+        // Wheel
+        function spinWheel() {
+            const w = document.getElementById('wheel');
+            const rand = Math.floor(Math.random() * 360) + 1440;
+            w.style.transform = `rotate(${rand}deg)`;
+            setTimeout(() => {
+                document.getElementById('wheel-result').innerText = "Result: A Virtual Hug! 🤗";
+                document.getElementById('wheel-next').style.display = "block";
+            }, 4000);
+        }
+
+        // Kalesh
+        function startKalesh(lvl) {
+            const out = document.getElementById('kalesh-output');
+            if(lvl === 'light') out.innerText = "Okay fine... 😒 (Forgiven in 2 mins)";
+            if(lvl === 'medium') out.innerText = "Haan haan, tum sahi ho. Main hi galat hoon. 🙄";
+            if(lvl === 'drama') out.innerText = "THEEK HAI. Bas THEEK HAI. Ab manaao mujhe. 😤";
+            setTimeout(() => nextScene(14), 2000);
+        }
+
+        // Chat
+        const chatData = [
+            {side: 'left', msg: "Main gussa hoon."},
+            {side: 'right', msg: "Okay."},
+            {side: 'left', msg: "Bas okay?"},
+            {side: 'right', msg: "Toh kya bolun? 😭"},
+            {side: 'left', msg: "Manaao mujhe."},
+            {side: 'right', msg: "Kaise?"},
+            {side: 'left', msg: "Khud socho. 🙄"},
+            {side: 'right', msg: "Fine... you're forgiven. 😂💙"}
+        ];
+        function runDramaChat() {
+            const box = document.getElementById('chat-box');
+            let i = 0;
+            const intv = setInterval(() => {
+                const b = document.createElement('div');
+                b.className = `chat-bubble chat-${chatData[i].side} fade-in`;
+                b.innerText = chatData[i].msg;
+                box.appendChild(b);
+                box.scrollTop = box.scrollHeight;
+                i++;
+                if (i >= chatData.length) {
+                    clearInterval(intv);
+                    document.getElementById('chat-next').style.display = "block";
+                }
+            }, 1500);
+        }
+
+        // Secret Code
+        function checkCode() {
+            const val = document.getElementById('secret-input').value;
+            if (val === secretCode) {
+                confetti();
+                alert("YOU FOUND IT! 😭💙");
+                nextScene(16);
+            } else {
+                alert("Hmm... nope 👀 Try checking clues!");
+            }
+        }
+
+        // Mystery Boxes
+        function openBox(n) {
+            const res = document.getElementById('box-result');
+            if (n === 1) res.innerText = "Look at this beautiful human. 🥹💙 (Imagine your photo here!)";
+            if (n === 2) res.innerText = "ERROR: SURPRISE NOT FOUND... HAHA PRANKED! 😂";
+            if (n === 3) {
+                res.innerText = "Balloons incoming!";
+                setTimeout(() => nextScene(17), 1500);
+            }
+        }
+
+        // Balloons
+        function spawnBalloons() {
+            document.getElementById('age-title').innerText = `${birthdayAge} YEARS OF PRAVEEN 🎈`;
+            for(let i=0; i<birthdayAge; i++) {
+                setTimeout(() => {
+                    const b = document.createElement('div');
+                    b.className = 'balloon';
+                    b.style.left = Math.random() * 90 + "vw";
+                    b.style.backgroundColor = ['#a2d2ff', '#ffafcc', '#b8c0ff', '#fefae0'][Math.floor(Math.random()*4)];
+                    document.body.appendChild(b);
+                }, i * 200);
+            }
+        }
+
+        // Cake
+        function blowCandles() {
+            const cake = document.getElementById('cake-area');
+            cake.innerText = "🎂";
+            document.getElementById('cake-status').innerText = "WISH MADE! ✨";
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            document.getElementById('blow-btn').style.display = "none";
+            setTimeout(() => nextScene(19), 3000);
+        }
+
+        /* --- ADMIN --- */
+        function toggleAdmin() {
+            const p = document.getElementById('admin-panel');
+            p.style.display = p.style.display === 'none' ? 'block' : 'none';
+            document.getElementById('edit-name').value = birthdayName;
+            document.getElementById('edit-age').value = birthdayAge;
+            document.getElementById('edit-code').value = secretCode;
+            document.getElementById('edit-msg').value = finalMessage;
+        }
+
+        function saveAdmin() {
+            birthdayName = document.getElementById('edit-name').value;
+            birthdayAge = parseInt(document.getElementById('edit-age').value);
+            secretCode = document.getElementById('edit-code').value;
+            document.querySelectorAll('.bday-name').forEach(el => el.innerText = birthdayName);
+            toggleAdmin();
+        }
+
+        function resetAll() {
+            location.reload();
+        }
+
+        function toggleMusic() {
+            const m = document.getElementById('bg-music');
+            if (m.paused) m.play(); else m.pause();
+        }
+    </script>
+</body>
+</html>
